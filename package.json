@@ -1,0 +1,9 @@
+{
+  "name": "inakshi-anketa",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Форма первинного анкетування (PHQ-9, GAD-7, шкала фобій) з надсиланням результатів у Telegram",
+  "engines": {
+    "node": ">=18"
+  }
+}

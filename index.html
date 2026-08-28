@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Первинне анкетування</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;900&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: {
+          heading: ['Unbounded', 'sans-serif'],
+          body: ['Plus Jakarta Sans', 'sans-serif'],
+        },
+        colors: {
+          ink: '#14110F',
+          accent: '#6C5CE7',
+        },
+      },
+    },
+  };
+</script>
+<style>
+  body { font-family: 'Plus Jakarta Sans', sans-serif; }
+  h1, h2, .heading { font-family: 'Unbounded', sans-serif; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .fade-in { animation: fadeIn 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+
+  .step { display: none; }
+  .step.active { display: block; }
+
+  .pill {
+    cursor: pointer;
+    user-select: none;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  input[type="radio"]:checked + .pill,
+  input[type="checkbox"]:checked + .pill {
+    background-color: #14110F;
+    color: #fff;
+    border-color: #14110F;
+  }
+  input:focus-visible + .pill { outline: 2px solid #6C5CE7; outline-offset: 2px; }
+
+  details > summary::-webkit-details-marker { display: none; }
+</style>
+</head>
+<body class="min-h-screen text-ink bg-gradient-to-br from-[#FDFCFB] via-[#F4F1FB] to-[#FBF2ED] bg-fixed">
+
+  <div class="max-w-2xl mx-auto px-6 py-12 md:py-20">
+
+    <header class="mb-10 fade-in">
+      <p class="text-sm tracking-wide uppercase text-neutral-500 mb-2">Первинна консультація</p>
+      <h1 class="text-3xl md:text-4xl font-bold leading-tight">Первинне анкетування</h1>
+      <p class="mt-3 text-neutral-600 leading-relaxed">Це коротке опитування допоможе краще зрозуміти ваш стан. Відповідайте чесно — тут немає правильних чи неправильних відповідей.</p>
+    </header>
+
+    <div class="mb-8 h-1.5 w-full bg-neutral-200/70 rounded-full overflow-hidden fade-in">
+      <div id="progress-bar" class="h-full bg-accent transition-all duration-500 ease-out" style="width: 16.6%"></div>
+    </div>
+
+    <form id="anketa-form">
+
+      <!-- Step 0: особисті дані -->
+      <section class="step active fade-in" data-step="0">
+        <h2 class="text-xl font-bold mb-6">Про вас</h2>
+        <div class="space-y-5">
+          <div>
+            <label class="block text-sm font-medium mb-1.5">Ім'я та прізвище</label>
+            <input required name="clientName" type="text" placeholder="Як до вас звертатись"
+              class="w-full rounded-xl border border-neutral-300 px-4 py-3 bg-white/70 focus:outline-none focus:ring-2 focus:ring-accent" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-1.5">Email</label>
+            <input required name="clientEmail" type="email" placeholder="you@example.com"
+              class="w-full rounded-xl border border-neutral-300 px-4 py-3 bg-white/70 focus:outline-none focus:ring-2 focus:ring-accent" />
+          </div>
+        </div>
+      </section>
+
+      <!-- Step 1: Етична згода -->
+      <section class="step fade-in" data-step="1">
+        <h2 class="text-xl font-bold mb-1">Етична згода</h2>
+        <p class="text-sm text-neutral-500 mb-6">Перш ніж продовжити, розгорніть і перегляньте кожен пункт умов співпраці — та підтвердьте згоду внизу.</p>
+        <div id="ethical-sections" class="space-y-2 mb-6"></div>
+        <label class="flex items-start gap-3 cursor-pointer pt-4 mt-2 border-t border-neutral-200/70">
+          <input required id="ethical-consent" type="checkbox" class="mt-1 h-4 w-4 rounded border-neutral-400 accent-accent" />
+          <span class="text-sm font-medium leading-relaxed">Я уважно ознайомився(лась).</span>
+        </label>
+      </section>
+
+      <!-- Step 2: PHQ-9 -->
+      <section class="step fade-in" data-step="2">
+        <h2 class="text-xl font-bold mb-1">PHQ-9</h2>
+        <p class="text-sm text-neutral-500 mb-6">За останні 2 тижні, як часто вас турбувало наступне?</p>
+        <div id="phq-questions" class="space-y-6"></div>
+      </section>
+
+      <!-- Step 3: GAD-7 -->
+      <section class="step fade-in" data-step="3">
+        <h2 class="text-xl font-bold mb-1">GAD-7</h2>
+        <p class="text-sm text-neutral-500 mb-6">За останні 2 тижні, як часто вас турбувало наступне?</p>
+        <div id="gad-questions" class="space-y-6"></div>
+      </section>
+
+      <!-- Step 4: Шкала фобій -->
+      <section class="step fade-in" data-step="4">
+        <h2 class="text-xl font-bold mb-1">Шкала фобій</h2>
+        <p class="text-sm text-neutral-500 mb-6">Наскільки ви уникаєте цих ситуацій? 0 — не уникатиму, 8 — уникатиму завжди.</p>
+        <div id="phobia-questions" class="space-y-8"></div>
+      </section>
+
+      <!-- Step 5: Анкета здоров'я + відправка -->
+      <section class="step fade-in" data-step="5">
+        <h2 class="text-xl font-bold mb-1">Анкета здоров'я</h2>
+        <p class="text-sm text-neutral-500 mb-6 leading-relaxed">Ці запитання допомагають перевірити, чи немає супутніх проблем. Деякі можуть здатися дивними чи недоречними — це стандартний перелік, який ставиться під час кожного обстеження.</p>
+        <div id="health-questions" class="space-y-6"></div>
+
+        <div class="mt-10 pt-6 border-t border-neutral-200/70">
+          <p class="text-neutral-600 mb-4 leading-relaxed text-sm">Перевірте, будь ласка, що ви відповіли на всі запитання, і натисніть «Надіслати».</p>
+          <div id="submit-error" class="hidden mb-4 text-sm text-red-600 bg-red-50 border border-red-200 rounded-xl px-4 py-3"></div>
+          <div id="submit-success" class="hidden mb-4 text-sm text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-3">Дякуємо! Вашу анкету надіслано. Віталій Медведєв отримав результати, перевірить їх і обговорить з вами на наступній сесії.</div>
+        </div>
+      </section>
+
+      <div class="mt-10 flex items-center justify-between fade-in">
+        <button type="button" id="btn-back" class="px-5 py-2.5 rounded-xl text-sm font-medium text-neutral-500 hover:text-ink transition-colors">Назад</button>
+        <button type="button" id="btn-next" class="px-6 py-3 rounded-xl bg-ink text-white text-sm font-medium hover:bg-neutral-800 transition-colors">Далі</button>
+        <button type="submit" id="btn-submit" class="hidden px-6 py-3 rounded-xl bg-accent text-white text-sm font-medium hover:opacity-90 transition-opacity disabled:opacity-50">Надіслати</button>
+      </div>
+
+    </form>
+  </div>
+
+<script>
+  const PHQ_QUESTIONS = [
+    "Зниження інтересу чи відчуття задоволення від виконання справ",
+    "Поганий настрій, пригнічення чи безнадія",
+    "Труднощі з засинанням, поверхневий сон або надмірна сонливість",
+    "Відчуття втоми або зниження енергії",
+    "Поганий апетит або переїдання",
+    "Негативне відчуття щодо себе: що ви невдаха або підвели себе чи родину",
+    "Труднощі з концентрацією уваги (читання, перегляд TV)",
+    "Сповільненість рухів/мовлення або надмірна метушливість",
+    "Думки, що краще померти, або про заподіяння собі шкоди",
+  ];
+
+  const GAD_QUESTIONS = [
+    "Роздратованість, хвилювання або відчуття, що ви «на межі»",
+    "Постійне хвилювання, яке ви не в змозі зупинити чи контролювати",
+    "Надмірні переживання за різні справи",
+    "Важко розслабитись",
+    "Ви настільки неспокійні, що важко сидіти на місці",
+    "Підвищена дратівливість",
+    "Страх, ніби має статись щось жахливе",
+  ];
+
+  const PHOBIA_QUESTIONS = [
+    "Соціальні ситуації через страх бути засоромленим або висміяним",
+    "Ситуації через страх панічних атак або тривожних симптомів",
+    "Ситуації через страх окремих об'єктів чи діяльності",
+  ];
+
+  const SCALE_4 = [
+    { value: 0, label: "Ніколи" },
+    { value: 1, label: "Кілька днів" },
+    { value: 2, label: "Більше половини часу" },
+    { value: 3, label: "Майже щодня" },
+  ];
+
+  const PHOBIA_LABELS = {
+    0: "Не уникатиму", 2: "Дещо", 4: "Помітно", 6: "Безумовно", 8: "Завжди",
+  };
+
+  const ETHICAL_SECTIONS = [
+    { title: "1. Конфіденційність", text: `1.1. Психолог гарантує дотримання конфіденційності у всьому, що стосується взаємин з клієнтом, його особистого життя і життєвих обставин.
+1.2. Виняток становлять випадки, коли виявлені симптоми є небезпечними для клієнта та інших людей. В такому разі, психолог зобовʼязується проінформувати служби або близьких людей клієнта, хто може надати ефективну допомогу.
+1.3. Конфіденційність може бути порушена, якщо клієнт просить або погоджується, аби в його інтересах інформацію було передано іншій особі.
+1.4. Психолог не збирає додаткових відомостей про клієнта без його згоди і задовольняється лише тією інформацією, яка потрібна для виконання професійного завдання.
+1.5. Аудіозапис чи відеозапис, фотографування й занесення інформації про клієнта до комп'ютерних бланків даних здійснюється лише за згодою клієнта.
+1.6. Психолог гарантує зберігати професійну таємницю, не поширювати відомостей, отриманих у процесі діагностичної і корекційної роботи, дотримуватись анонімності клієнта (наприклад, під час навчання, у публікаціях).
+1.7. Документація роботи вміщатиме лише професійно необхідні матеріали. До цих матеріалів, пов'язаних із конфіденційним змістом діяльності психологів, не будуть мати доступ сторонні особи.` },
+    { title: "2. Графік та тривалість", text: `2.1. Під час активної фази терапії, консультації проводитимуться щотижня у визначений день та час.
+2.2. Тривалість кожної консультації становить 50 хвилин.
+2.3. Після завершення активної фази, терапія переходить у так званий «бустерний» (підтримуючий) формат, наприклад: 1 раз на 2 тижні, 1 раз на місяць, і тд.
+2.4. За попередньою домовленістю, на вимогу клієнта, або за рекомендацією терапевта, регулярність може бути переглянута і змінена в будь-який час.` },
+    { title: "3. Оплата", text: `3.1. Оплата консультацій здійснюється готівкою або на банківський рахунок після кожної консультації.
+3.2. Оплата повинна бути здійснена протягом 30 хвилин після завершення сесії.
+3.3. Комісія при транзакціях покривається клієнтом.
+3.4. При оплаті міжнародною валютою, конвертація суми має бути еквівалентна вартості оплати сесії.` },
+    { title: "4. Самостійна робота клієнта / домашні завдання", text: `4.1. В процесі консультування психолог може рекомендувати клієнту завдання, що допомагають зосередитися на вирішенні його проблем та сприяють якісним життєвим змінам та особистісному зростанню.
+4.2. Домашніми завданнями можуть бути (але не обмежуються ними): ведення психотерапевтичних щоденників, застосування технік саморегуляції, читання літератури/перегляд відеоматеріалів, творчі завдання, рефлексія над подіями тощо.
+4.3. Мета домашніх завдань — підтримувати активну участь клієнта у вирішенні проблем між консультаціями. Це важлива частина терапії, що поглиблює роботу з емоціями, думками й поведінкою та наближає до терапевтичних цілей.
+4.4. Клієнт має можливість обговорити будь-які питання чи незрозумілості, пов'язані з завданнями, в індивідуальному чаті з психологом та під час консультацій.
+4.5. Механізм і тип завдання визначає психолог відповідно до цілей терапії, а конкретний спосіб або рівень виконання клієнт обирає самостійно, з урахуванням своїх можливостей, ресурсу та контексту життя.` },
+    { title: "5. Перенесення сесій", text: `5.1. Клієнт може перенести сесію, попередивши не менше ніж за 48 годин до запланованої дати.
+5.2. В разі не попередження або попередження менше ніж за 48 годин, сесія вважатиметься втраченою і буде оплачена клієнтом.` },
+    { title: "6. Запізнення", text: `6.1. Якщо клієнт спізнюється на консультацію, втрачені хвилини не компенсуються — сесія завершується у звичний час.
+6.2. Якщо клієнт спізнюється більш ніж на 15 хвилин без попередження, сесія вважається недійсною і не проводиться, але підлягає повній оплаті. Це необхідно для збереження структури та поваги до часу обох сторін.
+6.3. Якщо психолог спізнюється на сесію, він компенсує втрачений час — під час поточної або наступної зустрічі, залежно від ситуації.
+6.4. Під час консультації зовнішні фактори, зокрема телефонні дзвінки, повідомлення або інші відволікання, не повинні перешкоджати процесу. Рекомендується вимикати або ставити пристрої в беззвучний режим.` },
+    { title: "7. Межі стосунків", text: `7.1. Метою цього пункту є забезпечення збереження довіри, конфіденційності та професійності психолога та забезпечення комфорту та безпеки клієнта.
+7.2. Психолог гарантує дотримання професійних меж стосунків і уникає будь-яких відносин, які можуть викликати конфлікт інтересів або негативно вплинути на взаємовідносини з клієнтом.
+7.3. Психолог не вступає в подвійні стосунки з клієнтом, що означає, що поза професійним контекстом вони не будуть підтримувати особисті або соціальні відносини з клієнтом.
+7.4. Якщо психолог і клієнт випадково зустрічаються поза межами консультацій (у публічному місці, магазині, кафе тощо), вони можуть обрати той варіант взаємодії, який буде комфортний для клієнта. За бажанням клієнта, можна просто пройти повз, ніби ви не знайомі, або обмежитися нейтральним привітанням без жодних пояснень для оточення.
+7.5. Психолог зобов'язаний дотримувати конфіденційності та не розголошувати будь-яку інформацію, яка може вийти поза рамки професійних взаємовідносин, якщо вони зустрілися випадково за межами роботи.
+7.6. Психолог поважає професійні межі та практикує утримання від будь-яких подвійних стосунків або романтичну взаємодію з клієнтами.
+7.7. Психолог розуміє важливість збереження конфіденційності стосовно рівня розкриття інформації в суспільстві.
+7.8. За всієї поваги до вас як клієнта, психолог завжди дотримується професійних та етичних норм у всіх ситуаціях, пов'язаних з вашою взаємодією.` },
+    { title: "8. Кризове консультування", text: `8.1. Кризове консультування може бути доступним для клієнта в разі нагальної потреби, якщо виникає кризова ситуація.
+8.2. Клієнт може звернутися до психолога для кризового консультування по телефону або запланувати незаплановану зустріч в найближчий можливий час.
+8.3. Вартість кризового консультування та умови його надання можуть бути обговорені і узгоджені окремо у залежності від обставин.
+8.4. Кризове консультування може бути доступним тільки в рамках можливостей психолога та його робочого графіку.` },
+    { title: "9. Фактори, які можуть вплинути на успіх терапії", text: `9.1. Якщо психолог розуміє, що не може надати клієнту належну допомогу, він чесно повідомляє про це та, за потреби, рекомендує іншого фахівця або інший напрям роботи, який краще відповідатиме запиту клієнта.
+9.2. Ефективність терапії значною мірою залежить від активної участі клієнта. Якщо домашні завдання не виконуються або рекомендації ігноруються, це може сповільнювати чи ускладнювати позитивні зміни.
+9.3. Активне залучення клієнта, використання рекомендованих технік і стратегій, а також довіра до терапевтичного процесу — важливі умови для одужання та вирішення проблем.
+9.4. Якщо протягом тривалого часу не спостерігається помітного прогресу, психолог разом з клієнтом обговорює можливі причини, альтернативні підходи або напрямки подальшої підтримки.
+9.5. Нерегулярність сесій, часті переноси або відсутність попереджень можуть впливати на динаміку терапії.
+9.6. Вартість послуг також може впливати на хід терапії. Якщо фінансове навантаження стає перешкодою для регулярних сесій, клієнт може обговорити це з психологом — для пошуку рішень або альтернатив.
+9.7. Високий рівень скептицизму або внутрішній опір до змін — природна частина процесу для деяких клієнтів. Проте, якщо ці установки залишаються незмінними протягом тривалого часу, це може зменшити ефективність терапії.` },
+    { title: "10. Правило останньої сесії. Завершення консультування", text: `10.1. Завершення терапевтичної роботи — це окремий і важливий етап, який має відбуватись усвідомлено та з урахуванням потреб клієнта.
+10.2. У разі, якщо клієнт вирішує передчасно завершити співпрацю, рекомендується заздалегідь повідомити про це психолога (щонайменше за одну сесію).
+10.3. Якщо ініціатива завершення надходить від психолога, клієнт також отримує завчасне повідомлення та можливість пройти фінальну сесію.
+10.4. Фінальна сесія може включати: обговорення здобутків і змін, аналіз того, що працювало, а що — ні, окреслення зон росту на майбутнє, рекомендації щодо подальших джерел підтримки.
+10.5. Усвідомлене завершення є терапевтичним досвідом і частиною піклування про себе.` },
+    { title: "11. Відповідальність клієнта та психолога", text: `11.1. Відповідальність психолога: обговорити з клієнтом умови співпраці на старті; дотримуватись етичних норм і професійних стандартів; приходити вчасно і забезпечувати стабільність сесій; забезпечити психологічну безпеку та конфіденційність; використовувати науково-доказові методи; повідомляти про межі власної компетентності; орієнтуватись у роботі на запит клієнта; контролювати тривалість і структуру сесій; дбати про власний професійний розвиток.
+11.2. Відповідальність клієнта: ознайомитись з умовами співпраці та ставити запитання у разі незрозумілостей; приходити вчасно та регулярно відвідувати сесії; повідомляти про перенесення чи скасування зустрічі завчасно (не менше ніж за 48 годин); бути присутнім емоційно, ментально та фізично; брати відповідальність за свої рішення, дії й вибори у реальному житті; уважно ставитися до вправ і домашніх завдань; відверто й вчасно повідомляти про дискомфорт чи сумніви.` },
+    { title: "12. Обговорення угоди", text: `12.1. Психолог та клієнт можуть обговорити умови цієї угоди на початку або на інших етапах співпраці.
+12.2. Якщо під час співпраці виникає потреба внести зміни до цієї угоди, психолог та клієнт обговорюють ці зміни та узгоджують нові умови.
+12.3. Обговорення та узгодження будь-яких змін до цієї угоди є важливим кроком для підтримання чіткості та взаєморозуміння у нашій співпраці.` },
+    { title: "13. Форс-мажор", text: `13.1. Форс-мажор — це непередбачувана та поза межами контролю обох сторін ситуація, яка унеможливлює проведення сесії або дотримання домовленостей (наприклад: воєнні дії, стихійне лихо, раптова госпіталізація, надзвичайна ситуація в родині, смерть близької людини тощо).
+13.2. До форс-мажорних обставин не відносяться події, які були передбачуваними або відомими заздалегідь, але не були своєчасно узгоджені з психологом (заплановані поїздки, медичні процедури тощо). У таких ситуаціях застосовуються стандартні правила переносу та оплати.
+13.3. У випадку реального форс-мажору клієнт або психолог зобов'язані повідомити іншу сторону якомога швидше — будь-яким доступним способом. Сесія в такому разі переноситься без додаткової оплати.
+13.4. Всі інші випадки, не пов'язані з критичними чи непередбачуваними обставинами, регулюються стандартними умовами угоди.` },
+  ];
+
+  // Анкета здоров'я — послідовність відтворює оригінальну форму, включно з умовними уточненнями.
+  const HEALTH_ENTRIES = [
+    { key: "h1", kind: "yn", text: "Чи у минулому у вас були психологічні проблеми/розлади?" },
+    { key: "h2", kind: "text", dependsOn: "h1", text: "Якщо так — уточніть, будь ласка, деталі." },
+    { key: "h3", kind: "yn", text: "Чи у ваших рідних були проблеми у сфері психічного здоров'я?" },
+    { key: "h4", kind: "text", dependsOn: "h3", text: "Якщо так — уточніть, будь ласка, деталі." },
+    { key: "h5", kind: "yn", text: "Чи помічали Ви протягом останніх двох тижнів, що навіть ті речі/активності, які раніше приносили задоволення, більше не радують?" },
+    { key: "h6", kind: "yn", text: "Чи бувало навпаки, що Ви почувалися дуже піднесено, що Вас переповнювала енергія і нереальний оптимізм?" },
+    { key: "h7", kind: "yn", text: "Чи ви багато тривожитесь, переживаєте загалом і чи є ситуації/обставини, що викликають у вас надмірний страх? Наприклад: страх осоромитися перед іншими; страх бути в центрі уваги; страх тварин, явищ погоди, медичних процедур." },
+    { key: "h8", kind: "yn", text: "Чи бували у вас приступи сильної раптової тривоги аж до відчуття паніки в ситуаціях, коли в цілому не було небезпеки?" },
+    { key: "h9", kind: "yn", text: "Чи ви часто тривожитеся, переживаєте, щоб чогось поганого не сталося?" },
+    { key: "h10", kind: "yn", text: "Чи приходять вам в голову небажані думки чи образи і чи буває так, що ви мусите щось повторно робити, щоб зняти напругу, яку викликають ці думки? Наприклад: думки про зараження мікробами; сумніви, чи вимкнено прилад/зачинено двері; страх втратити контроль і заподіяти шкоду." },
+    { key: "h11", kind: "yn", text: "Чи є у вас тілесні скарги?" },
+    { key: "h12", kind: "text", dependsOn: "h11", text: "Якщо так — уточніть, будь ласка, деталі." },
+    { key: "h13", kind: "yn", text: "Чи ви занепокоєні наявністю чи можливістю розвитку якоїсь медичної недуги?" },
+    { key: "h14", kind: "yn", text: "Чи у вашому житті були дуже стресові події? Наприклад: ви були жертвою чи свідком насильства, нещасного випадку/ДТП, стихійного лиха." },
+    { key: "h15", kind: "yn", dependsOn: "h14", text: "Якщо так — чи вас непокоять спогади про цю подію?" },
+    { key: "h16", kind: "choice", text: "Як часто Ви вживаєте алкогольні напої (наприклад, пиво, вино, міцний алкоголь тощо)?", options: ["Ніколи", "Рідше одного разу на місяць", "Один або кілька разів на місяць", "Один або кілька разів на тиждень", "Щодня або майже щодня"] },
+    { key: "h17", kind: "yn", text: "Чи у вас були коли-небудь проблеми, пов'язані з вживанням алкоголю?" },
+    { key: "h18", kind: "yn", text: "Чи вживаєте ви наркотичні речовини?" },
+    { key: "h19", kind: "text", dependsOn: "h18", text: "Якщо так — уточніть, будь ласка, які саме та частоту вживання." },
+    { key: "h20", kind: "yn", text: "Чи у вас є проблеми з самоконтролем — зокрема контролем злості, поведінки?" },
+    { key: "h21", kind: "yn", text: "Чи у вас є така поведінка, яка спричиняє вам проблеми, та ви не можете її зупинити? Зокрема, з грою на гральних автоматах, азартних іграх чи інша?" },
+    { key: "h22", kind: "yn", text: "Чи буває так, що ви чуєте голоси, коли нікого нема поруч, або ж інші не чують цих голосів? Або бачите щось, чого інші не бачуть?" },
+    { key: "h23", kind: "yn", text: "Чи бували у вас такі переконання, що інші намагаються вас контролювати, керують вами, чи можуть читати ваші думки? Чи інших схожих незвичних переконань?" },
+    { key: "h24", kind: "text", dependsOn: "h23", text: "Якщо так — уточніть, будь ласка, деталі." },
+    { key: "h25", kind: "yn", text: "Чи ви задоволені своїм тілом, зовнішністю?" },
+    { key: "h26", kind: "yn", text: "Чи є у вас проблеми з контролем споживання їжі?" },
+    { key: "h27", kind: "yn", text: "Чи ви намагаєтеся схуднути?" },
+    { key: "h28", kind: "yn", text: "Чи ви маєте страх набрати вагу?" },
+    { key: "h29", kind: "yn", text: "Чи ви задоволені якістю сну?" },
+    { key: "h30", kind: "yn", text: "Чи у вас є проблеми чи скарги у сфері сексуального життя?" },
+    { key: "h31", kind: "yn", text: "Чи у вас є скарги на пам'ять, увагу, здатність мислити, самоорганізацію?" },
+    { key: "h32", kind: "text", dependsOn: "h31", text: "Якщо так — уточніть, будь ласка, деталі." },
+  ];
+
+  function renderLikert(container, name, questions, options) {
+    container.innerHTML = questions.map((q, qi) => `
+      <div class="fade-in">
+        <p class="text-sm font-medium mb-3 leading-snug">${qi + 1}. ${q}</p>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-2">
+          ${options.map(opt => `
+            <label class="block">
+              <input class="sr-only peer" type="radio" name="${name}_${qi}" value="${opt.value}" required />
+              <span class="pill peer-checked:bg-ink peer-checked:text-white block text-center text-xs md:text-sm border border-neutral-300 rounded-lg px-2 py-2.5 bg-white/70">${opt.label}</span>
+            </label>
+          `).join('')}
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function renderPhobiaSliders(container, name, questions) {
+    container.innerHTML = questions.map((q, qi) => `
+      <div class="fade-in">
+        <p class="text-sm font-medium mb-3 leading-snug">${qi + 1}. ${q}</p>
+        <input type="range" min="0" max="8" step="1" value="0" name="${name}_${qi}" class="w-full accent-accent" />
+        <p class="mt-2 text-xs text-neutral-500" data-slider-label>0 — Не уникатиму</p>
+      </div>
+    `).join('');
+    container.querySelectorAll('input[type="range"]').forEach((input) => {
+      input.addEventListener('input', () => {
+        const label = input.nextElementSibling;
+        const named = PHOBIA_LABELS[input.value];
+        label.textContent = named ? `${input.value} — ${named}` : input.value;
+      });
+    });
+  }
+
+  function renderEthical(container, sections) {
+    container.innerHTML = sections.map((s, i) => `
+      <details class="group border border-neutral-200 rounded-xl px-4 py-3 bg-white/50 open:bg-white/80 transition-colors">
+        <summary class="cursor-pointer text-sm font-semibold flex justify-between items-center gap-3">
+          <span>${s.title}</span>
+          <span class="shrink-0 text-neutral-400 group-open:rotate-45 transition-transform">+</span>
+        </summary>
+        <div class="mt-3 text-sm text-neutral-600 leading-relaxed whitespace-pre-line">${s.text}</div>
+      </details>
+    `).join('');
+  }
+
+  function renderHealth(container, entries) {
+    container.innerHTML = entries.map((e, idx) => {
+      const wrapClasses = e.dependsOn ? 'fade-in conditional-block hidden' : 'fade-in';
+      const num = idx + 1;
+      if (e.kind === 'text') {
+        return `
+          <div class="${wrapClasses}" data-key="${e.key}" data-depends-on="${e.dependsOn || ''}">
+            <label class="block text-sm text-neutral-600 mb-2">${e.text}</label>
+            <textarea name="health_${e.key}" rows="2" class="w-full rounded-xl border border-neutral-300 px-4 py-3 bg-white/70 focus:outline-none focus:ring-2 focus:ring-accent"></textarea>
+          </div>`;
+      }
+      const options = e.kind === 'choice'
+        ? e.options.map((label, i) => ({ value: label, label }))
+        : [{ value: 'Так', label: 'Так' }, { value: 'Ні', label: 'Ні' }];
+      const cols = e.kind === 'choice' ? 'grid-cols-1 md:grid-cols-2' : 'grid-cols-2';
+      return `
+        <div class="${wrapClasses}" data-key="${e.key}" data-depends-on="${e.dependsOn || ''}">
+          <p class="text-sm font-medium mb-3 leading-snug">${num}. ${e.text}</p>
+          <div class="grid ${cols} gap-2">
+            ${options.map(opt => `
+              <label class="block">
+                <input class="sr-only peer" type="radio" name="health_${e.key}" value="${opt.value}" ${e.dependsOn ? '' : 'required'} />
+                <span class="pill peer-checked:bg-ink peer-checked:text-white block text-center text-xs md:text-sm border border-neutral-300 rounded-lg px-2 py-2.5 bg-white/70">${opt.label}</span>
+              </label>
+            `).join('')}
+          </div>
+        </div>`;
+    }).join('');
+
+    // Умовна видимість: показуємо блок лише якщо батьківське питання відповіли "Так"
+    entries.filter(e => e.dependsOn).forEach((e) => {
+      const parentRadios = container.querySelectorAll(`input[name="health_${e.dependsOn}"]`);
+      const block = container.querySelector(`[data-key="${e.key}"]`);
+      parentRadios.forEach((radio) => {
+        radio.addEventListener('change', () => {
+          const show = radio.value === 'Так' && radio.checked;
+          block.classList.toggle('hidden', !show);
+          const requiredInput = block.querySelector('input[type="radio"]');
+          if (requiredInput && e.kind === 'yn') {
+            block.querySelectorAll('input[type="radio"]').forEach(r => r.required = show);
+          }
+        });
+      });
+    });
+  }
+
+  renderLikert(document.getElementById('phq-questions'), 'phq', PHQ_QUESTIONS, SCALE_4);
+  renderLikert(document.getElementById('gad-questions'), 'gad', GAD_QUESTIONS, SCALE_4);
+  renderPhobiaSliders(document.getElementById('phobia-questions'), 'phobia', PHOBIA_QUESTIONS);
+  renderEthical(document.getElementById('ethical-sections'), ETHICAL_SECTIONS);
+  renderHealth(document.getElementById('health-questions'), HEALTH_ENTRIES);
+
+  const steps = Array.from(document.querySelectorAll('.step'));
+  let current = 0;
+
+  const btnBack = document.getElementById('btn-back');
+  const btnNext = document.getElementById('btn-next');
+  const btnSubmit = document.getElementById('btn-submit');
+  const progressBar = document.getElementById('progress-bar');
+  const form = document.getElementById('anketa-form');
+
+  function showStep(idx) {
+    steps.forEach((s, i) => s.classList.toggle('active', i === idx));
+    btnBack.classList.toggle('invisible', idx === 0);
+    btnNext.classList.toggle('hidden', idx === steps.length - 1);
+    btnSubmit.classList.toggle('hidden', idx !== steps.length - 1);
+    progressBar.style.width = `${((idx + 1) / steps.length) * 100}%`;
+  }
+
+  function currentStepValid() {
+    const section = steps[current];
+    const inputs = section.querySelectorAll('input[required]');
+    const seenGroups = new Set();
+    for (const el of inputs) {
+      if (el.closest('.conditional-block.hidden')) continue;
+      if (el.type === 'radio') {
+        if (seenGroups.has(el.name)) continue;
+        seenGroups.add(el.name);
+        const group = section.querySelectorAll(`input[name="${el.name}"]`);
+        if (![...group].some(r => r.checked)) return false;
+      } else if (el.type === 'checkbox') {
+        if (!el.checked) return false;
+      } else if (!el.value.trim()) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  btnNext.addEventListener('click', () => {
+    if (!currentStepValid()) {
+      steps[current].classList.add('animate-pulse');
+      setTimeout(() => steps[current].classList.remove('animate-pulse'), 400);
+      return;
+    }
+    current = Math.min(current + 1, steps.length - 1);
+    showStep(current);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  btnBack.addEventListener('click', () => {
+    current = Math.max(current - 1, 0);
+    showStep(current);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  function collectGroup(name, count) {
+    const values = [];
+    for (let i = 0; i < count; i++) {
+      const checked = form.querySelector(`input[name="${name}_${i}"]:checked`);
+      const range = form.querySelector(`input[name="${name}_${i}"][type="range"]`);
+      if (checked) values.push(Number(checked.value));
+      else if (range) values.push(Number(range.value));
+      else values.push(null);
+    }
+    return values;
+  }
+
+  function collectHealthAnswers() {
+    return HEALTH_ENTRIES.map((e) => {
+      let answer;
+      if (e.kind === 'text') {
+        const el = form.querySelector(`textarea[name="health_${e.key}"]`);
+        answer = el ? el.value.trim() : '';
+      } else {
+        const checked = form.querySelector(`input[name="health_${e.key}"]:checked`);
+        answer = checked ? checked.value : null;
+      }
+      return { key: e.key, kind: e.kind, dependsOn: e.dependsOn || null, question: e.text, answer };
+    });
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const errorBox = document.getElementById('submit-error');
+    const successBox = document.getElementById('submit-success');
+    errorBox.classList.add('hidden');
+    successBox.classList.add('hidden');
+    btnSubmit.disabled = true;
+    btnSubmit.textContent = 'Надсилаємо…';
+
+    const payload = {
+      clientName: form.clientName.value.trim(),
+      clientEmail: form.clientEmail.value.trim(),
+      ethicalAgreed: document.getElementById('ethical-consent').checked,
+      phqAnswers: collectGroup('phq', PHQ_QUESTIONS.length),
+      gadAnswers: collectGroup('gad', GAD_QUESTIONS.length),
+      phobiaAnswers: collectGroup('phobia', PHOBIA_QUESTIONS.length),
+      healthAnswers: collectHealthAnswers(),
+    };
+
+    try {
+      const res = await fetch('/api/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) throw new Error((await res.json()).error || 'Помилка сервера');
+      successBox.classList.remove('hidden');
+      btnSubmit.textContent = 'Надіслано';
+    } catch (err) {
+      errorBox.textContent = 'Не вдалося надіслати анкету. Спробуйте ще раз. (' + err.message + ')';
+      errorBox.classList.remove('hidden');
+      btnSubmit.disabled = false;
+      btnSubmit.textContent = 'Надіслати';
+    }
+  });
+
+  showStep(0);
+</script>
+</body>
+</html>

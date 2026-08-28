@@ -5,5 +5,8 @@
   "description": "Форма первинного анкетування (PHQ-9, GAD-7, шкала фобій) з надсиланням результатів у Telegram",
   "engines": {
     "node": ">=18"
+  },
+  "dependencies": {
+    "@vercel/functions": "^3.9.5"
   }
 }

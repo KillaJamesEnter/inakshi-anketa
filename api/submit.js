@@ -1,3 +1,4 @@
+const { waitUntil } = require("@vercel/functions");
 const { getAccessToken, createResultsDoc, PHQ_QUESTIONS, GAD_QUESTIONS, PHOBIA_QUESTIONS } = require("../lib/google");
 
 function interpretPhq(score) {
@@ -129,13 +130,40 @@ module.exports = async (req, res) => {
   const suicidalRisk = data.phqAnswers[8] > 0;
   const timestamp = new Date().toLocaleString("uk-UA", { timeZone: "Europe/Kyiv" });
 
+  // Клієнту відповідаємо одразу після валідації — ШІ-підсумок, Google Документ
+  // і Telegram-повідомлення можуть тривати кілька секунд, а користувач не має
+  // на це чекати на екрані форми. Ця робота триває у фоні через waitUntil.
+  res.status(200).json({ status: "success", phqScore, gadScore });
+
+  waitUntil(
+    finishSubmission({
+      clientName,
+      clientEmail,
+      timestamp,
+      phqAnswers: data.phqAnswers,
+      phqScore,
+      phqInterp,
+      gadAnswers: data.gadAnswers,
+      gadScore,
+      gadInterp,
+      phobiaAnswers: data.phobiaAnswers,
+      healthAnswers: data.healthAnswers,
+      suicidalRisk,
+      TELEGRAM_BOT_TOKEN,
+      TELEGRAM_CHAT_ID,
+    })
+  );
+};
+
+async function finishSubmission({
+  clientName, clientEmail, timestamp,
+  phqAnswers, phqScore, phqInterp,
+  gadAnswers, gadScore, gadInterp,
+  phobiaAnswers, healthAnswers, suicidalRisk,
+  TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID,
+}) {
   const aiSummary = await generateAiSummary({
-    phqScore,
-    phqInterp,
-    gadScore,
-    gadInterp,
-    phobiaAnswers: data.phobiaAnswers,
-    healthAnswers: data.healthAnswers,
+    phqScore, phqInterp, gadScore, gadInterp, phobiaAnswers, healthAnswers,
   });
 
   let docUrl = null;
@@ -147,14 +175,14 @@ module.exports = async (req, res) => {
         clientName,
         clientEmail,
         timestamp,
-        phqAnswers: data.phqAnswers,
+        phqAnswers,
         phqScore,
         phqInterp,
-        gadAnswers: data.gadAnswers,
+        gadAnswers,
         gadScore,
         gadInterp,
-        phobiaAnswers: data.phobiaAnswers,
-        healthAnswers: data.healthAnswers,
+        phobiaAnswers,
+        healthAnswers,
         aiSummary,
       });
     }
@@ -173,7 +201,7 @@ module.exports = async (req, res) => {
       : `\n⚠️ Не вдалося створити Google Документ з деталями — перевірте налаштування Google OAuth.`);
 
   try {
-    const tgRes = await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
+    await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -182,15 +210,7 @@ module.exports = async (req, res) => {
         parse_mode: "HTML",
       }),
     });
-    const tgJson = await tgRes.json();
-    if (!tgJson.ok) {
-      res.status(502).json({ error: "Telegram API error" });
-      return;
-    }
   } catch (err) {
-    res.status(502).json({ error: "Failed to reach Telegram" });
-    return;
+    // Немає кому повідомити про помилку — клієнт вже отримав відповідь.
   }
-
-  res.status(200).json({ status: "success", phqScore, gadScore, docUrl });
-};
+}

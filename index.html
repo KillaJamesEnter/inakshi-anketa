@@ -17,7 +17,8 @@
         },
         colors: {
           ink: '#14110F',
-          accent: '#6C5CE7',
+          accent: '#5055BE',
+          accentLight: '#F5F9FF',
         },
       },
     },
@@ -40,19 +41,28 @@
     cursor: pointer;
     user-select: none;
     transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
+  .pill:hover { background-color: rgba(80, 85, 190, 0.1); border-color: #5055BE; }
   input[type="radio"]:checked + .pill,
   input[type="checkbox"]:checked + .pill {
-    background-color: #14110F;
+    background-color: #5055BE;
     color: #fff;
-    border-color: #14110F;
+    border-color: #5055BE;
   }
-  input:focus-visible + .pill { outline: 2px solid #6C5CE7; outline-offset: 2px; }
+  input[type="radio"]:checked + .pill:hover,
+  input[type="checkbox"]:checked + .pill:hover {
+    background-color: #5055BE;
+  }
+  input:focus-visible + .pill { outline: 2px solid #5055BE; outline-offset: 2px; }
 
   details > summary::-webkit-details-marker { display: none; }
 </style>
 </head>
-<body class="min-h-screen text-ink bg-gradient-to-br from-[#FDFCFB] via-[#F4F1FB] to-[#FBF2ED] bg-fixed">
+<body class="min-h-screen text-ink bg-gradient-to-br from-white via-accentLight to-[#F0F1FB] bg-fixed">
 
   <div class="max-w-2xl mx-auto px-6 py-12 md:py-20">
 
@@ -126,11 +136,17 @@
         <div class="mt-10 pt-6 border-t border-neutral-200/70">
           <p class="text-neutral-600 mb-4 leading-relaxed text-sm">Перевірте, будь ласка, що ви відповіли на всі запитання, і натисніть «Надіслати».</p>
           <div id="submit-error" class="hidden mb-4 text-sm text-red-600 bg-red-50 border border-red-200 rounded-xl px-4 py-3"></div>
-          <div id="submit-success" class="hidden mb-4 text-sm text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-3">Дякуємо! Вашу анкету надіслано. Віталій Медведєв отримав результати, перевірить їх і обговорить з вами на наступній сесії.</div>
         </div>
       </section>
 
-      <div class="mt-10 flex items-center justify-between fade-in">
+      <!-- Step 6: Подяка (з'являється лише після успішної відправки) -->
+      <section class="step fade-in" data-step="6">
+        <div class="text-sm text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-5 py-4 leading-relaxed">
+          Дякуємо! Вашу анкету надіслано. Віталій Медведєв отримав результати, перевірить їх і обговорить з вами на наступній сесії.
+        </div>
+      </section>
+
+      <div id="nav-buttons" class="mt-10 flex items-center justify-between fade-in">
         <button type="button" id="btn-back" class="px-5 py-2.5 rounded-xl text-sm font-medium text-neutral-500 hover:text-ink transition-colors">Назад</button>
         <button type="button" id="btn-next" class="px-6 py-3 rounded-xl bg-ink text-white text-sm font-medium hover:bg-neutral-800 transition-colors">Далі</button>
         <button type="submit" id="btn-submit" class="hidden px-6 py-3 rounded-xl bg-accent text-white text-sm font-medium hover:opacity-90 transition-opacity disabled:opacity-50">Надіслати</button>
@@ -285,7 +301,7 @@
           ${options.map(opt => `
             <label class="block">
               <input class="sr-only peer" type="radio" name="${name}_${qi}" value="${opt.value}" required />
-              <span class="pill peer-checked:bg-ink peer-checked:text-white block text-center text-xs md:text-sm border border-neutral-300 rounded-lg px-2 py-2.5 bg-white/70">${opt.label}</span>
+              <span class="pill peer-checked:bg-ink peer-checked:text-white text-center text-xs md:text-sm border border-neutral-300 rounded-lg px-2 py-2.5 bg-white/70">${opt.label}</span>
             </label>
           `).join('')}
         </div>
@@ -344,7 +360,7 @@
             ${options.map(opt => `
               <label class="block">
                 <input class="sr-only peer" type="radio" name="health_${e.key}" value="${opt.value}" ${e.dependsOn ? '' : 'required'} />
-                <span class="pill peer-checked:bg-ink peer-checked:text-white block text-center text-xs md:text-sm border border-neutral-300 rounded-lg px-2 py-2.5 bg-white/70">${opt.label}</span>
+                <span class="pill peer-checked:bg-ink peer-checked:text-white text-center text-xs md:text-sm border border-neutral-300 rounded-lg px-2 py-2.5 bg-white/70">${opt.label}</span>
               </label>
             `).join('')}
           </div>
@@ -380,15 +396,22 @@
   const btnBack = document.getElementById('btn-back');
   const btnNext = document.getElementById('btn-next');
   const btnSubmit = document.getElementById('btn-submit');
+  const navButtons = document.getElementById('nav-buttons');
   const progressBar = document.getElementById('progress-bar');
   const form = document.getElementById('anketa-form');
 
+  const SUBMIT_STEP = steps.length - 2; // "Анкета здоров'я" — тут кнопка "Надіслати"
+  const DONE_STEP = steps.length - 1; // "Дякуємо" — фінальний екран без кнопок
+
   function showStep(idx) {
     steps.forEach((s, i) => s.classList.toggle('active', i === idx));
+    const isSubmitStep = idx === SUBMIT_STEP;
+    const isDoneStep = idx === DONE_STEP;
+    navButtons.classList.toggle('hidden', isDoneStep);
     btnBack.classList.toggle('invisible', idx === 0);
-    btnNext.classList.toggle('hidden', idx === steps.length - 1);
-    btnSubmit.classList.toggle('hidden', idx !== steps.length - 1);
-    progressBar.style.width = `${((idx + 1) / steps.length) * 100}%`;
+    btnNext.classList.toggle('hidden', isSubmitStep || isDoneStep);
+    btnSubmit.classList.toggle('hidden', !isSubmitStep);
+    progressBar.style.width = `${((Math.min(idx, SUBMIT_STEP) + 1) / (SUBMIT_STEP + 1)) * 100}%`;
   }
 
   function currentStepValid() {
@@ -417,7 +440,7 @@
       setTimeout(() => steps[current].classList.remove('animate-pulse'), 400);
       return;
     }
-    current = Math.min(current + 1, steps.length - 1);
+    current = Math.min(current + 1, SUBMIT_STEP);
     showStep(current);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   });
@@ -457,9 +480,7 @@
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const errorBox = document.getElementById('submit-error');
-    const successBox = document.getElementById('submit-success');
     errorBox.classList.add('hidden');
-    successBox.classList.add('hidden');
     btnSubmit.disabled = true;
     btnSubmit.textContent = 'Надсилаємо…';
 
@@ -480,8 +501,10 @@
         body: JSON.stringify(payload),
       });
       if (!res.ok) throw new Error((await res.json()).error || 'Помилка сервера');
-      successBox.classList.remove('hidden');
       btnSubmit.textContent = 'Надіслано';
+      current = DONE_STEP;
+      showStep(current);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) {
       errorBox.textContent = 'Не вдалося надіслати анкету. Спробуйте ще раз. (' + err.message + ')';
       errorBox.classList.remove('hidden');
